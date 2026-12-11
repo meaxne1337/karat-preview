@@ -41,6 +41,7 @@ const form = document.getElementById('lead-form');
 if (form) initForm(form);
 
 function initForm(form) {
+  const previewForm = form.dataset.mode === 'preview';
   const phone = form.elements.phone;
   const service = form.elements.service;
   const comment = form.elements.comment;
@@ -152,6 +153,11 @@ function initForm(form) {
       hideStatus();
       const first = Object.keys(fields).find((n) => v.errors[n]);
       fields[first].focus();
+      return;
+    }
+
+    if (previewForm) {
+      showStatus('ok', '<h3>Поля заполнены верно</h3><p>Проверка выполнена в браузере.</p>');
       return;
     }
 
