@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Демоверсия: страница помечена noindex (meta и X-Robots-Tag)
