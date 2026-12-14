@@ -550,3 +550,71 @@ ul.state-list { display: grid; gap: 8px; }
 @media (forced-colors: active) {
   .btn, .sgroup, .contact-map__label { border: 1px solid ButtonText; }
 }
+
+/* Запись и выбор услуги */
+.booking-tabs, .route-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.booking-tabs button, .picker-trigger, .picker button {
+  min-height: 44px; padding: 9px 14px; cursor: pointer; color: var(--ink);
+  background: #faf9f6; border: 1px solid var(--line); border-radius: 10px; font: inherit;
+}
+.booking-tabs button[aria-pressed="true"] { color: white; background: var(--dark); border-color: var(--dark); }
+.picker-trigger { display: flex; justify-content: space-between; align-items: center; text-align: left; }
+.picker-trigger::after { content: '⌄'; }
+.picker { width: min(94vw, 460px); max-height: 78dvh; padding: 0; border: 0; border-radius: 16px; margin: auto; }
+.picker::backdrop { background: #16161699; }
+.picker header { position: sticky; top: 0; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; background: white; border-bottom: 1px solid var(--line); }
+.picker header button { font-size: 1.5rem; line-height: 1; }
+.picker__items { display: grid; padding: 12px 16px 18px; gap: 4px; }
+.picker__items h4 { margin: 15px 0 4px; }
+.picker__items button { text-align: left; }
+.picker__items button:hover, .picker__items button:focus-visible { background: #ffeadb; }
+.visit-time { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.brand__back { font-weight: 800; font-size: .96rem; }
+.hero__callback { display: inline-flex; align-items: center; min-height: 44px; color: white; text-underline-offset: .23em; }
+.price-source { max-width: 70ch; margin: 0 0 1.2rem; color: var(--muted); }
+.svc__photo { width: min(100%, 340px); max-height: 235px; object-fit: contain; background: #edeae4; border-radius: 12px; }
+.tire-rates { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.tire-rates caption { text-align: left; padding-block: 8px; font-weight: 750; }
+.tire-rates :is(td, th) { padding: .42rem .2rem; border-bottom: 1px solid var(--line); text-align: left; }
+.about__copy h3 { margin-top: 1.6rem; }
+.about__photo { aspect-ratio: 1; }
+.about__photo img { object-fit: contain; background: #242323; }
+.about__copy .hours { max-width: 23rem; color: #eee; }
+.reviews__intro p { margin-top: 1rem; color: var(--muted); max-width: 35ch; }
+.reviews__right { min-width: 0; }
+.reviews__widget { height: min(760px, 85dvh); }
+.reviews__extra { padding-top: 1.5rem; }
+.reviews__extra figure { margin-top: .9rem; padding-left: 1rem; border-left: 2px solid var(--orange); }
+.reviews__extra blockquote { margin: 0; }
+.reviews__extra figcaption { margin-top: .4rem; color: var(--muted); font-size: .86rem; }
+.contact__info > h3 { margin-top: 1.3rem; }
+.comparison { display: grid; align-items: center; gap: clamp(18px,4vw,48px); padding: clamp(16px,3vw,40px); margin-block: 20px; border-radius: var(--radius); background: var(--dark); color: white; }
+.comparison__copy h3 { font-size: clamp(1.7rem,3vw,3rem); max-width: 13ch; }
+.comparison__copy p { max-width: 42ch; margin-block: 1rem; color: #e2dfd8; }
+.comparison__copy .kicker { color: #ffc7a6; font-size: .85rem; }
+.comparison__copy a { color: white; }
+.comparison__frame { --reveal: 0%; position: relative; overflow: hidden; aspect-ratio: 1; width: 100%; background: #343331; border-radius: 12px; }
+.comparison__frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.comparison__after { position: absolute; inset: 0; background: #343331; clip-path: inset(0 calc(100% - var(--reveal)) 0 0); }
+.comparison__divider { position: absolute; inset-block: 0; left: clamp(0px,var(--reveal),calc(100% - 2px)); width: 2px; background: white; }
+.comparison__divider span { position: absolute; top: 50%; left: 0; transform: translate(-50%,-50%); width: 44px; height: 44px; display: grid; place-items: center; background: var(--orange); border-radius: 50%; color: #171717; font-size: 1.45rem; }
+.comparison__frame:has(input:focus-visible) { outline: 3px solid var(--orange); outline-offset: 3px; }
+.comparison__frame input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; direction: ltr; }
+.comparison__frame::before, .comparison__frame::after { position: absolute; z-index: 1; top: .65rem; padding: .3rem .6rem; color: white; background: #171717cf; border-radius: .5rem; pointer-events: none; font-size: .8rem; }
+.comparison__frame::before { content: 'После'; left: .65rem; }
+.comparison__frame::after { content: 'До'; right: .65rem; }
+.comparison__frame:has(input[data-edge="before"])::before, .comparison__frame:has(input[data-edge="after"])::after { display: none; }
+.gallery__photo { height: auto; aspect-ratio: 4/3; }
+@media (min-width: 740px) { .comparison { grid-template-columns: .85fr 1.15fr; } }
+@media (min-width: 1000px) { ul.gallery__grid[role='list'] { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 400px) { .header__placeholder { font-size: .7rem; padding-inline: 8px; } }
+
+.comparison__frame:has(input[data-edge="before"]) .comparison__divider span { transform: translate(0,-50%); }
+.comparison__frame:has(input[data-edge="after"]) .comparison__divider span { transform: translate(-100%,-50%); }
+
+.about__photos { display: grid; gap: 12px; }
+.about__photos .about__photo { aspect-ratio: 1.65; }
+.about__photos .about__photo img { object-fit: contain; }
+.review-filters { display: flex; gap: .5rem; margin-block: 1rem; }
+.review-filters button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); background: white; border-radius: 12px; cursor: pointer; font: inherit; }
+.review-filters button[aria-pressed=true] { color: white; background: var(--dark); }

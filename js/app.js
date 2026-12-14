@@ -49,16 +49,78 @@ function initForm(form) {
   const submit = document.getElementById('f-submit');
   const status = document.getElementById('form-status');
   const serviceNote = document.getElementById('f-service-note');
-  const submitLabel = submit.textContent;
+  let callback = false;
+  const picker = document.getElementById('service-picker');
+  const trigger = document.getElementById('pick-service');
+  const date = form.elements.date;
+  const time = form.elements.time;
+  date.min = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
+  function syncPicker() {
+    trigger.textContent = service.selectedOptions[0].textContent;
+  }
+  if (typeof picker.showModal === 'function') {
+    for (const option of service.options) {
+      if (!option.value) continue;
+      if (option.parentElement.tagName === 'OPTGROUP' && option === option.parentElement.firstElementChild) {
+        const heading = document.createElement('h4');
+        heading.textContent = option.parentElement.label;
+        picker.querySelector('.picker__items').append(heading);
+      }
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.textContent = option.textContent;
+      choice.dataset.value = option.value;
+      picker.querySelector('.picker__items').append(choice);
+    }
+    service.hidden = true;
+    document.getElementById('service-label').htmlFor = trigger.id;
+    trigger.hidden = false;
+    trigger.setAttribute('aria-describedby', 'f-service-err');
+    trigger.addEventListener('click', () => {
+      picker.showModal();
+      const selected = [...picker.querySelectorAll('[data-value]')].find(el => el.dataset.value === service.value);
+      selected?.focus();
+    });
+    picker.addEventListener('click', event => {
+      const choice = event.target.closest('[data-value]');
+      if (choice) {
+        service.value = choice.dataset.value;
+        service.dispatchEvent(new Event('change'));
+      }
+      if (choice || event.target === picker || event.target.closest('[data-close-picker]')) picker.close();
+    });
+  }
+  function changeIntent(isCallback) {
+    callback = isCallback;
+    form.querySelectorAll('[data-visit-field]').forEach(el => { el.hidden = callback; });
+    service.disabled = callback;
+    document.querySelectorAll('[data-intent]').forEach(el => el.setAttribute('aria-pressed', String((el.dataset.intent === 'callback') === callback)));
+    document.getElementById('booking-intro').textContent = callback
+      ? 'Оставьте номер, по которому мастер сможет с вами связаться.'
+      : 'Выберите услугу и удобное время. Мастер свяжется с вами для подтверждения записи.';
+    submit.textContent = callback ? 'Заказать звонок' : 'Отправить заявку';
+    attempted = false;
+    showErrors({});
+    hideStatus();
+  }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-intent], [data-callback], a[href="#booking"]');
+    if (!button || sending) return;
+    changeIntent(button.hasAttribute('data-callback') || button.dataset.intent === 'callback');
+    if (callback) phone.focus({ preventScroll: true });
+  });
   const serviceIds = [...service.options].map((o) => o.value).filter((v) => v && v !== CONSULT_ID);
-  const fields = { phone, service, comment, consent };
+  serviceIds.push('callback');
+  const fields = { phone, service: service.hidden ? trigger : service, date, time, comment, consent };
   let attempted = false;
   let sending = false;
 
   const values = () => ({
     phone: phone.value,
-    service: service.value,
-    comment: comment.value,
+    service: callback ? 'callback' : service.value,
+    date: callback ? '' : date.value,
+    time: callback ? '' : time.value,
+    comment: callback ? '' : comment.value,
     consent: consent.checked,
   });
 
@@ -97,13 +159,14 @@ function initForm(form) {
     const opt = [...service.options].find((o) => o.value === id);
     if (!opt) return;
     service.value = id;
+    syncPicker();
     serviceNote.textContent = `Выбрана услуга «${opt.textContent}». Её можно изменить в списке.`;
     if (attempted) setError('service', null);
     const target = document.getElementById('booking');
     if (focus) {
       target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       // Фокус на первом незаполненном поле, без повторной прокрутки
-      setTimeout(() => (phone.value ? service : phone).focus({ preventScroll: true }), reduceMotion ? 0 : 350);
+      setTimeout(() => (phone.value ? fields.service : phone).focus({ preventScroll: true }), reduceMotion ? 0 : 350);
     }
   }
   document.addEventListener('click', (e) => {
@@ -114,6 +177,8 @@ function initForm(form) {
     history.replaceState(null, '', '#booking');
   });
   service.addEventListener('change', () => {
+    syncPicker();
+    if (attempted) setError('service', validateLead(values(), serviceIds).errors.service);
     serviceNote.textContent = '';
   });
   const pre = new URLSearchParams(location.search).get('service');
@@ -134,7 +199,7 @@ function initForm(form) {
     sending = on;
     submit.disabled = on;
     submit.setAttribute('aria-busy', on ? 'true' : 'false');
-    submit.textContent = on ? 'Отправляем…' : submitLabel;
+    submit.textContent = on ? 'Отправляем…' : callback ? 'Заказать звонок' : 'Отправить заявку';
     form.setAttribute('aria-busy', on ? 'true' : 'false');
   }
 
@@ -157,7 +222,7 @@ function initForm(form) {
     }
 
     if (previewForm) {
-      showStatus('ok', '<h3>Поля заполнены верно</h3><p>Проверка выполнена в браузере.</p>');
+      showStatus('ok', '<h3>Данные заполнены</h3><p>Это версия для просмотра. Сервис не получил заявку или номер телефона.</p>');
       return;
     }
 
@@ -188,8 +253,12 @@ function initForm(form) {
 
     if (result.ok) {
       track('lead_confirmed', { service: v.values.service });
-      const svc = service.options[service.selectedIndex].textContent;
+      const svc = callback ? 'Обратный звонок' : service.options[service.selectedIndex].textContent;
       const delivery = site.formMode === 'live' ? 'Заявка поступила в рабочий чат сервиса.' : 'Заявка сохранена у сервиса.';
+      if (callback) {
+        showStatus('ok', '<h3>Запрос на звонок получен</h3><p>Мастер свяжется с вами по указанному номеру.</p>');
+        return;
+      }
       showStatus(
         'ok',
         `<h3>Заявка получена</h3>
@@ -228,6 +297,7 @@ function initForm(form) {
     if (action === 'retry') form.requestSubmit();
     if (action === 'new') {
       form.reset();
+      syncPicker();
       attempted = false;
       showErrors({});
       serviceNote.textContent = '';
@@ -266,7 +336,7 @@ if (map) {
     label.textContent = map.open ? 'Свернуть карту' : 'Показать карту проезда';
     if (!map.open || view.firstChild) return;
     const frame = document.createElement('iframe');
-    frame.title = 'Расположение СТО «КАРАТ» на Яндекс Картах';
+    frame.title = 'Расположение «Карат-Сервис» на Яндекс Картах';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.src = map.dataset.mapSrc;
     view.append(frame);
@@ -293,3 +363,61 @@ if (sticky && 'IntersectionObserver' in window) {
   const formEl = document.getElementById('lead-form');
   formEl?.addEventListener('focusin', () => (sticky.hidden = true));
 }
+
+const range = document.querySelector('.comparison input[type="range"]');
+if (range) {
+  function reveal() {
+    range.dataset.edge = range.value === '0' ? 'before' : range.value === '100' ? 'after' : '';
+    range.parentElement.style.setProperty('--reveal', range.value + '%');
+    range.setAttribute('aria-valuetext', 'Результат открыт на ' + range.value + '%');
+  }
+  range.addEventListener('input', reveal);
+  reveal();
+}
+
+const brand = document.querySelector('.brand');
+if (brand && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    const away = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    brand.querySelector('.brand__back').hidden = !away;
+    brand.querySelector('.brand__text').hidden = away;
+  }).observe(document.getElementById('top'));
+}
+
+async function loadRecentReviews(panel) {
+  const sources = {
+    twogis: ['2ГИС', 'https://2gis.ru/kazan/firm/70000001059851057/tab/reviews'],
+    yandex: ['Яндекс Карты', 'https://yandex.ru/maps/org/karat_servis/49930768969/reviews/'],
+  };
+  const response = await fetch('reviews.json', { cache: 'no-cache' });
+  if (!response.ok) return;
+  const feeds = await response.json();
+  function select(source) {
+    const list = panel.querySelector('.review-cards');
+    list.replaceChildren();
+    for (const review of feeds[source].slice(0, 3)) {
+      const card = document.createElement('figure');
+      const quote = document.createElement('blockquote');
+      quote.textContent = review.text;
+      const caption = document.createElement('figcaption');
+      const day = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'Europe/Moscow' }).format(new Date(review.date));
+      const link = document.createElement('a');
+      link.href = sources[source][1];
+      link.textContent = sources[source][0] + ' ↗';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      caption.append(review.author + ' · ' + day + ' · ', link);
+      card.append(quote, caption);
+      list.append(card);
+    }
+    panel.querySelectorAll('[data-source]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.source === source)));
+  }
+  for (const button of panel.querySelectorAll('[data-source]')) {
+    button.hidden = !feeds[button.dataset.source]?.length;
+    button.addEventListener('click', () => select(button.dataset.source));
+  }
+  const first = panel.querySelector('[data-source]:not([hidden])');
+  if (first) { select(first.dataset.source); panel.hidden = false; }
+}
+const recentPanel = document.getElementById('recent-reviews');
+if (recentPanel) loadRecentReviews(recentPanel).catch(() => { /* Ссылки на обе площадки остаются доступны. */ });

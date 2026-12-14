@@ -9,6 +9,8 @@ export const ERROR_TEXT = {
   phone_invalid: 'Проверьте номер: нужен российский номер из 10 цифр после +7 или 8.',
   service_required: 'Выберите услугу или вариант «Нужна консультация».',
   service_invalid: 'Выберите услугу из списка.',
+  date_invalid: 'Выберите сегодняшнюю или будущую дату.',
+  time_invalid: 'Укажите время в формате ЧЧ:ММ.',
   comment_too_long: `Комментарий слишком длинный: не больше ${COMMENT_MAX} символов.`,
   consent_required: 'Подтвердите согласие на обработку телефона для связи по заявке.',
 };
@@ -51,12 +53,21 @@ export function validateLead(input, serviceIds) {
   if (!service) errors.service = 'service_required';
   else if (service !== CONSULT_ID && !ids.has(service)) errors.service = 'service_invalid';
 
+  const date = String(input?.date || '');
+  const time = String(input?.time || '');
+  if (date) {
+    const parsed = new Date(date + 'T12:00:00Z');
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || date < today) errors.date = 'date_invalid';
+  }
+  if (time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) errors.time = 'time_invalid';
+
   if (comment.length > COMMENT_MAX) errors.comment = 'comment_too_long';
   if (!consent) errors.consent = 'consent_required';
 
   return {
     ok: Object.keys(errors).length === 0,
-    values: { phone, service, comment },
+    values: { phone, service, comment, date, time },
     errors,
   };
 }
