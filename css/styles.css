@@ -272,24 +272,20 @@ summary:hover::after, details[open] > summary::after { color: #572609; backgroun
 ul.gallery__grid[role='list'] { display: grid; gap: clamp(12px, 2vw, 25px); }
 .gallery__grid li { min-width: 0; }
 .gallery__grid figure {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  height: 100%;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) * .8);
   background: var(--paper);
 }
-.gallery__grid figcaption { align-self: center; padding: 14px 16px; font-size: .95rem; font-weight: 800; line-height: 1.35; }
+.gallery__grid figcaption { padding: 14px 16px; font-size: .95rem; font-weight: 800; line-height: 1.35; }
 .gallery__photo {
   position: relative;
-  display: grid;
-  place-items: center;
-  height: clamp(330px, 115vw, 530px);
+  display: block;
+  aspect-ratio: 4 / 3;
   background: var(--dark);
 }
 .gallery__photo:focus-visible { outline-offset: -5px; outline-color: #ffd2b8; }
-.gallery__photo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.gallery__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .gallery__expand {
   position: absolute;
   right: 12px;
@@ -473,7 +469,6 @@ ul.state-list { display: grid; gap: 8px; }
 @media (min-width: 660px) {
   .sgroups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   ul.gallery__grid[role='list'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery__photo { height: clamp(440px, 62vw, 625px); }
   .faq__grid { grid-template-columns: .7fr 1.3fr; align-items: start; }
   .booking--single .booking__contacts--map { grid-template-columns: .75fr 1.25fr; align-items: center; }
 }
@@ -498,11 +493,6 @@ ul.state-list { display: grid; gap: 8px; }
   }
   .booking:not(.booking--single) .booking__grid { grid-template-columns: .95fr 1.05fr; }
 }
-@media (min-width: 1100px) {
-  ul.gallery__grid[role='list'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .gallery__photo { height: clamp(390px, 36vw, 570px); }
-}
-
 @media (max-width: 710px) {
   .header__inner { grid-template-columns: 1fr auto; min-height: auto; gap: 1px 9px; padding-top: 8px; }
   .brand { gap: 8px; }
@@ -604,7 +594,6 @@ ul.state-list { display: grid; gap: 8px; }
 .comparison__frame::before { content: 'После'; left: .65rem; }
 .comparison__frame::after { content: 'До'; right: .65rem; }
 .comparison__frame:has(input[data-edge="before"])::before, .comparison__frame:has(input[data-edge="after"])::after { display: none; }
-.gallery__photo { height: auto; aspect-ratio: 4/3; }
 @media (min-width: 740px) { .comparison { grid-template-columns: .85fr 1.15fr; } }
 @media (min-width: 1000px) { ul.gallery__grid[role='list'] { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 400px) { .header__placeholder { font-size: .7rem; padding-inline: 8px; } }
