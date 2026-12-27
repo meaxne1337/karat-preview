@@ -390,8 +390,9 @@ ul.gallery__grid[role='list'] { display: grid; gap: clamp(12px, 2vw, 25px); }
 }
 .field textarea { resize: vertical; }
 .field--check { grid-template-columns: auto 1fr; column-gap: 9px; align-items: start; }
-.field--check input { width: 17px; height: 17px; margin-top: 5px; accent-color: var(--orange-ink); }
-.field--check label { font-size: .9rem; }
+.field--check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--orange-ink); cursor: pointer; }
+.field--check label { cursor: pointer; font-size: .9rem; line-height: 1.5; }
+.field--check a { color: var(--orange-ink); text-decoration: underline; text-underline-offset: .15em; }
 .field--check .field__err { grid-column: 2; }
 .field__hint, .form__next, .opt, .req { font-size: .78rem; color: var(--muted); }
 .field__hint:empty { display: none; }

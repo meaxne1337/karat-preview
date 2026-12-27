@@ -1,5 +1,5 @@
 // Клиентская логика: выбор услуги, запись, карта, закреплённая кнопка и аналитика.
-import { validateLead, ERROR_TEXT, formatPhone, normalizePhone, CONSULT_ID } from './validate.js';
+import { validateLead, ERROR_TEXT, formatPhone, normalizePhone, CONSULT_ID } from './validate.js?v=7aed5b10';
 
 const site = JSON.parse(document.getElementById('site-data')?.textContent || '{}');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,6 +45,7 @@ function initForm(form) {
   const phone = form.elements.phone;
   const service = form.elements.service;
   const comment = form.elements.comment;
+  const privacy = form.elements.privacy;
   const consent = form.elements.consent;
   const submit = document.getElementById('f-submit');
   const status = document.getElementById('form-status');
@@ -111,7 +112,7 @@ function initForm(form) {
   });
   const serviceIds = [...service.options].map((o) => o.value).filter((v) => v && v !== CONSULT_ID);
   serviceIds.push('callback');
-  const fields = { phone, service: service.hidden ? trigger : service, date, time, comment, consent };
+  const fields = { phone, service: service.hidden ? trigger : service, date, time, comment, privacy, consent };
   let attempted = false;
   let sending = false;
 
@@ -121,6 +122,7 @@ function initForm(form) {
     date: callback ? '' : date.value,
     time: callback ? '' : time.value,
     comment: callback ? '' : comment.value,
+    privacy: privacy.checked,
     consent: consent.checked,
   });
 

@@ -23,10 +23,10 @@
 <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" imagesrcset="img/hero-car-m-400.webp?v=500069ed 400w, img/hero-car-m-640.webp?v=500069ed 640w, img/hero-car-m-960.webp?v=500069ed 960w" imagesizes="100vw" media="(max-width: 839px)">
 <link rel="preload" as="image" type="image/webp" imagesrcset="img/hero-car-wide-640.webp?v=500069ed 640w, img/hero-car-wide-960.webp?v=500069ed 960w, img/hero-car-wide-1280.webp?v=500069ed 1280w" imagesizes="(min-width: 1440px) 735px, 54vw" media="(min-width: 840px)">
-<link rel="stylesheet" href="css/styles.css?v=5c66ea6c">
+<link rel="stylesheet" href="css/styles.css?v=7aed5b10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRepair","name":"Карат Сервис — станция технического обслуживания","image":"img/og-image.jpg","logo":"img/logo-512.png","telephone":"+79178902431","address":{"@type":"PostalAddress","streetAddress":"Техническая ул., 17Б","addressLocality":"Казань","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.73374,"longitude":49.131166},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday"],"opens":"09:00","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Saturday"],"opens":"09:00","closes":"17:00"}],"hasMap":"https://yandex.ru/maps/-/CXHdrXJT","makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Полное ТО"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Замена ГРМ"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Ремонт двигателя"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Система охлаждения"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Диагностика ходовой"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Ремонт ходовой"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Ремонт тормозной системы"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Шиномонтаж"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Сезонное хранение шин"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Правка дисков"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Покраска дисков"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Антикоррозийная обработка"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Лазерная очистка металла"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Пескоструйная обработка"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Сварочные работы"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Аргонная сварка"}}]}</script>
 <script type="application/json" id="site-data">{"status":"demo","formMode":"preview","analytics":null,"phoneDisplay":"+7 917 890-24-31","phone":"+79178902431"}</script>
-<script type="module" src="js/app.js?v=5c66ea6c"></script>
+<script type="module" src="js/app.js?v=7aed5b10"></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -438,9 +438,15 @@
             <p class="field__hint" id="f-comment-hint">Можно указать марку и модель, описать работы и написать, на какой срок готовы оставить автомобиль.</p>
             <p class="field__err" id="f-comment-err" hidden></p>
           </div>
+          <p class="form__next">Оба документа представлены в виде проектов для согласования (PDF).</p>
+          <div class="field field--check">
+            <input id="f-privacy" name="privacy" type="checkbox" required aria-describedby="f-privacy-err">
+            <label for="f-privacy">Подтверждаю ознакомление с <a href="documents/karat-privacy-policy.pdf" target="_blank" rel="noopener" title="Открыть PDF в новой вкладке">политикой конфиденциальности</a></label>
+            <p class="field__err" id="f-privacy-err" hidden></p>
+          </div>
           <div class="field field--check">
             <input id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err">
-            <label for="f-consent">Согласен на обработку телефона и комментария для связи по заявке</label>
+            <label for="f-consent">Даю <a href="documents/karat-personal-data-consent.pdf" target="_blank" rel="noopener" title="Открыть PDF в новой вкладке">согласие на обработку персональных данных</a> для связи по заявке</label>
             <p class="field__err" id="f-consent-err" hidden></p>
           </div>
           <div class="hp" aria-hidden="true">
@@ -470,7 +476,8 @@
     </div>
     <div class="footer__meta">
       <p><a href="tel:+79178902431" data-track="call" data-section="footer">+7 917 890-24-31</a></p>
-      
+      <p><a href="documents/karat-privacy-policy.pdf" target="_blank" rel="noopener" title="Открыть PDF в новой вкладке">Политика конфиденциальности</a></p>
+      <p><a href="documents/karat-personal-data-consent.pdf" target="_blank" rel="noopener" title="Открыть PDF в новой вкладке">Согласие на обработку персональных данных</a></p>
       <p class="footer__small">© 2026 Карат Сервис</p>
     </div>
   </div>

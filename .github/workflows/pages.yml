@@ -27,7 +27,7 @@ jobs:
       - name: Assemble public files
         run: |
           mkdir public
-          cp -r css fonts img js public/
+          cp -r css documents fonts img js public/
           cp index.html reviews.json robots.txt favicon-32.png favicon-48.png apple-touch-icon.png public/
       - uses: actions/upload-pages-artifact@v3
         with:

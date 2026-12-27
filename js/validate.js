@@ -12,7 +12,8 @@ export const ERROR_TEXT = {
   date_invalid: 'Выберите сегодняшнюю или будущую дату.',
   time_invalid: 'Укажите время в формате ЧЧ:ММ.',
   comment_too_long: `Комментарий слишком длинный: не больше ${COMMENT_MAX} символов.`,
-  consent_required: 'Подтвердите согласие на обработку телефона для связи по заявке.',
+  privacy_required: 'Подтвердите ознакомление с политикой конфиденциальности.',
+  consent_required: 'Дайте согласие на обработку персональных данных для связи по заявке.',
 };
 
 // +7 999 123-45-67, 8 (999) 123 45 67, 9991234567 → +79991234567
@@ -29,7 +30,7 @@ export function formatPhone(e164) {
 }
 
 /**
- * @param {{phone?: string, service?: string, comment?: string, consent?: boolean|string}} input
+ * @param {{phone?: string, service?: string, comment?: string, privacy?: boolean|string, consent?: boolean|string}} input
  * @param {Set<string>|string[]} serviceIds — допустимые id услуг (без 'consult')
  */
 export function validateLead(input, serviceIds) {
@@ -41,7 +42,9 @@ export function validateLead(input, serviceIds) {
   const comment = String(input?.comment ?? '')
     .replace(/[\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/g, '')
     .trim();
-  const consent = input?.consent === true || input?.consent === 'on' || input?.consent === 'true';
+  const isChecked = value => value === true || value === 'on' || value === 'true';
+  const privacy = isChecked(input?.privacy);
+  const consent = isChecked(input?.consent);
 
   let phone = null;
   if (!phoneRaw) errors.phone = 'phone_required';
@@ -63,11 +66,12 @@ export function validateLead(input, serviceIds) {
   if (time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) errors.time = 'time_invalid';
 
   if (comment.length > COMMENT_MAX) errors.comment = 'comment_too_long';
+  if (!privacy) errors.privacy = 'privacy_required';
   if (!consent) errors.consent = 'consent_required';
 
   return {
     ok: Object.keys(errors).length === 0,
-    values: { phone, service, comment, date, time },
+    values: { phone, service, comment, date, time, privacy, consent },
     errors,
   };
 }
