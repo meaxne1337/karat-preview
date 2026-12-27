@@ -515,6 +515,9 @@ ul.state-list { display: grid; gap: 8px; }
   .sticky__inner { display: flex; gap: 8px; }
 }
 @media (max-width: 380px) {
+  .btn--header .arrow, .sticky .arrow { display: none; }
+  .sticky .btn { padding-inline: 8px; }
+  .brand__name, .brand__back { font-size: .86rem; }
   .hero__actions .btn { min-height: 44px; padding-inline: 11px; font-size: .8rem; gap: 6px; }
   .hero__eyebrow { font-size: .69rem; }
   .contact-map > summary { min-height: 210px; }
