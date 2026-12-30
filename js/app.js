@@ -1,5 +1,5 @@
 // Клиентская логика: выбор услуги, запись, карта, закреплённая кнопка и аналитика.
-import { validateLead, ERROR_TEXT, formatPhone, normalizePhone, CONSULT_ID } from './validate.js?v=7aed5b10';
+import { validateLead, ERROR_TEXT, formatPhone, normalizePhone, CONSULT_ID } from './validate.js?v=27d10adb';
 
 const site = JSON.parse(document.getElementById('site-data')?.textContent || '{}');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,6 +43,7 @@ if (form) initForm(form);
 function initForm(form) {
   const previewForm = form.dataset.mode === 'preview';
   const phone = form.elements.phone;
+  const customerName = form.elements.namedItem('name');
   const service = form.elements.service;
   const comment = form.elements.comment;
   const privacy = form.elements.privacy;
@@ -112,12 +113,13 @@ function initForm(form) {
   });
   const serviceIds = [...service.options].map((o) => o.value).filter((v) => v && v !== CONSULT_ID);
   serviceIds.push('callback');
-  const fields = { phone, service: service.hidden ? trigger : service, date, time, comment, privacy, consent };
+  const fields = { phone, name: customerName, service: service.hidden ? trigger : service, date, time, comment, privacy, consent };
   let attempted = false;
   let sending = false;
 
   const values = () => ({
     phone: phone.value,
+    name: customerName.value,
     service: callback ? 'callback' : service.value,
     date: callback ? '' : date.value,
     time: callback ? '' : time.value,
@@ -247,7 +249,7 @@ function initForm(form) {
       } catch {
         /* нет тела */
       }
-      result = res.ok && body?.ok ? { ok: true } : { ok: false, code: body?.code || `http_${res.status}`, errors: body?.errors };
+      result = res.ok && body?.ok ? { ok: true, notificationFailed: body.notificationFailed } : { ok: false, code: body?.code || `http_${res.status}`, errors: body?.errors };
     } catch (err) {
       result = { ok: false, code: err?.name === 'AbortError' ? 'client_timeout' : 'network' };
     }
@@ -256,7 +258,7 @@ function initForm(form) {
     if (result.ok) {
       track('lead_confirmed', { service: v.values.service });
       const svc = callback ? 'Обратный звонок' : service.options[service.selectedIndex].textContent;
-      const delivery = site.formMode === 'live' ? 'Заявка поступила в рабочий чат сервиса.' : 'Заявка сохранена у сервиса.';
+      const delivery = site.formMode === 'live' && !result.notificationFailed ? 'Заявка поступила в рабочий чат сервиса.' : 'Заявка сохранена у сервиса.';
       if (callback) {
         showStatus('ok', '<h3>Запрос на звонок получен</h3><p>Мастер свяжется с вами по указанному номеру.</p>');
         return;

@@ -5,6 +5,7 @@ export const CONSULT_ID = 'consult';
 export const COMMENT_MAX = 1000;
 
 export const ERROR_TEXT = {
+  name_invalid: 'Укажите имя в одну строку, до 80 символов.',
   phone_required: 'Укажите телефон, чтобы мастер мог перезвонить.',
   phone_invalid: 'Проверьте номер: нужен российский номер из 10 цифр после +7 или 8.',
   service_required: 'Выберите услугу или вариант «Нужна консультация».',
@@ -30,12 +31,14 @@ export function formatPhone(e164) {
 }
 
 /**
- * @param {{phone?: string, service?: string, comment?: string, privacy?: boolean|string, consent?: boolean|string}} input
+ * @param {{phone?: string, name?: string, service?: string, comment?: string, privacy?: boolean|string, consent?: boolean|string}} input
  * @param {Set<string>|string[]} serviceIds — допустимые id услуг (без 'consult')
  */
 export function validateLead(input, serviceIds) {
   const ids = serviceIds instanceof Set ? serviceIds : new Set(serviceIds);
   const errors = {};
+  const name = String(input?.name ?? '').trim();
+  if (name.length > 80 || /[\u0000-\u001f\u007f\u2028\u2029]/.test(name)) errors.name = 'name_invalid';
   const phoneRaw = String(input?.phone ?? '').trim();
   const service = String(input?.service ?? '').trim();
   // Убираем управляющие символы, сохраняя переводы строк
@@ -71,7 +74,7 @@ export function validateLead(input, serviceIds) {
 
   return {
     ok: Object.keys(errors).length === 0,
-    values: { phone, service, comment, date, time, privacy, consent },
+    values: { phone, name, service, comment, date, time, privacy, consent },
     errors,
   };
 }
